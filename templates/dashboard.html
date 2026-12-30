@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · StudyBuddy{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+    <header class="dashboard-heading">
+        <div>
+            <p class="eyebrow"><i class="bi bi-bar-chart-line"></i> YOUR PROGRESS</p>
+            <h1 class="tasks-heading">Study dashboard</h1>
+            <p class="tasks-subtitle">A snapshot of your tasks and achievements.</p>
+        </div>
+        <a class="btn btn-outline-primary export-button" href="{{ url_for('export_csv') }}">
+            <i class="bi bi-download"></i> Export CSV
+        </a>
+    </header>
+
+    <section class="dashboard-hero">
+        <div class="dashboard-hero-top">
+            <div class="dashboard-level-icon"><i class="bi bi-award-fill"></i></div>
+            <div>
+                <p class="dashboard-hero-kicker">YOUR STUDY LEVEL</p>
+                <h2>Level {{ level }} <span>- {{ level_name }}</span></h2>
+            </div>
+        </div>
+        <div class="dashboard-xp-row">
+            <strong><i class="bi bi-stars"></i> {{ xp }} XP total</strong>
+            <span>{{ xp_needed }} XP to next level</span>
+        </div>
+        <div
+            class="progress dashboard-xp-progress"
+            role="progressbar"
+            aria-label="Progress to next level"
+            aria-valuenow="{{ xp_progress }}"
+            aria-valuemin="0"
+            aria-valuemax="100">
+            <div class="progress-bar" style="width: {{ xp_progress }}%"></div>
+        </div>
+        <p class="dashboard-xp-caption">{{ xp_progress }}% of the way to your next level</p>
+    </section>
+
+    <section class="dashboard-stats-grid" aria-label="Task statistics">
+        <article class="glass-card dashboard-stat-card">
+            <div class="dashboard-stat-icon stat-icon-total"><i class="bi bi-list-check"></i></div>
+            <div class="dashboard-stat-copy">
+                <span>Total tasks</span>
+                <strong class="dashboard-counter" data-count-target="{{ total }}">0</strong>
+            </div>
+        </article>
+        <article class="glass-card dashboard-stat-card">
+            <div class="dashboard-stat-icon stat-icon-completed"><i class="bi bi-check2-circle"></i></div>
+            <div class="dashboard-stat-copy">
+                <span>Completed</span>
+                <strong class="dashboard-counter" data-count-target="{{ completed }}">0</strong>
+            </div>
+        </article>
+        <article class="glass-card dashboard-stat-card">
+            <div class="dashboard-stat-icon stat-icon-pending"><i class="bi bi-hourglass-split"></i></div>
+            <div class="dashboard-stat-copy">
+                <span>Pending</span>
+                <strong class="dashboard-counter" data-count-target="{{ pending }}">0</strong>
+            </div>
+        </article>
+        <article class="glass-card dashboard-stat-card">
+            <div class="dashboard-stat-icon stat-icon-overdue"><i class="bi bi-exclamation-lg"></i></div>
+            <div class="dashboard-stat-copy">
+                <span>Overdue</span>
+                <strong class="dashboard-counter" data-count-target="{{ overdue }}">0</strong>
+            </div>
+        </article>
+    </section>
+
+    <section class="dashboard-insights-grid">
+        <article class="glass-card completion-card">
+            <div>
+                <p class="dashboard-card-eyebrow">COMPLETION</p>
+                <h2>Your progress</h2>
+                <p class="completion-support">Tasks completed so far</p>
+            </div>
+            <div class="completion-ring-wrap">
+                <svg class="completion-ring" viewBox="0 0 120 120" role="img" aria-label="Completion {{ completion_percent }} percent">
+                    <circle class="completion-ring-track" cx="60" cy="60" r="52"></circle>
+                    <circle
+                        class="completion-ring-value"
+                        cx="60"
+                        cy="60"
+                        r="52"
+                        stroke-dasharray="326.73"
+                        stroke-dashoffset="{{ completion_ring_offset }}"></circle>
+                </svg>
+                <span class="completion-ring-label">{{ completion_percent }}%</span>
+            </div>
+        </article>
+
+        <article class="glass-card dashboard-chart-card">
+            <div class="dashboard-chart-heading">
+                <div>
+                    <p class="dashboard-card-eyebrow">OVERVIEW</p>
+                    <h2>Tasks by status</h2>
+                </div>
+            </div>
+            <div class="dashboard-chart-wrap">
+                {% if total %}
+                    <canvas id="statusChart" aria-label="Doughnut chart of tasks by status"></canvas>
+                {% else %}
+                    <p class="dashboard-no-data">No data yet</p>
+                {% endif %}
+            </div>
+        </article>
+
+        <article class="glass-card dashboard-chart-card">
+            <div class="dashboard-chart-heading">
+                <div>
+                    <p class="dashboard-card-eyebrow">SUBJECTS</p>
+                    <h2>Tasks per subject</h2>
+                </div>
+            </div>
+            <div class="dashboard-chart-wrap">
+                {% if total %}
+                    <canvas id="subjectChart" aria-label="Bar chart of tasks per subject"></canvas>
+                {% else %}
+                    <p class="dashboard-no-data">No data yet</p>
+                {% endif %}
+            </div>
+        </article>
+    </section>
+
+    <section class="glass-card upcoming-card">
+        <div class="upcoming-heading">
+            <div>
+                <p class="dashboard-card-eyebrow">COMING UP</p>
+                <h2>Next tasks</h2>
+            </div>
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('index') }}">View all tasks</a>
+        </div>
+
+        {% if upcoming_tasks %}
+            <ul class="upcoming-task-list">
+                {% for task in upcoming_tasks %}
+                    <li class="upcoming-task-item">
+                        <div class="upcoming-task-info">
+                            <span class="upcoming-task-dot"></span>
+                            <div>
+                                <strong>{{ task.title }}</strong>
+                                <span>{{ task.subject or "Other" }}</span>
+                            </div>
+                        </div>
+                        <div class="upcoming-task-due">
+                            <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                            {{ task.due_date }}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="upcoming-empty">No upcoming pending tasks. You’re all caught up!</p>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    const statusLabels = {{ ["Completed", "Pending", "Overdue"]|tojson }};
+    const statusValues = {{ [completed, pending, overdue]|tojson }};
+    const subjectLabels = {{ subject_labels|tojson }};
+    const subjectValues = {{ subject_counts|tojson }};
+    const chartColors = ["#10B981", "#4F46E5", "#EF4444"];
+
+    const counters = document.querySelectorAll(".dashboard-counter");
+    const prefersReducedMotion = window.matchMedia
+        && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const xpProgressBar = document.querySelector(".dashboard-xp-progress .progress-bar");
+
+    if (xpProgressBar) {
+        const targetProgress = {{ xp_progress|tojson }};
+        if (prefersReducedMotion) {
+            xpProgressBar.style.width = targetProgress + "%";
+        } else {
+            xpProgressBar.style.width = "0%";
+            requestAnimationFrame(function () {
+                xpProgressBar.style.width = targetProgress + "%";
+            });
+        }
+    }
+
+    counters.forEach(function (counter) {
+        const target = Number(counter.dataset.countTarget);
+        if (prefersReducedMotion) {
+            counter.textContent = target;
+            return;
+        }
+
+        const duration = 850;
+        let startTime = null;
+        function countUp(timestamp) {
+            if (startTime === null) {
+                startTime = timestamp;
+            }
+            const progress = Math.min((timestamp - startTime) / duration, 1);
+            counter.textContent = Math.floor(target * progress);
+            if (progress < 1) {
+                requestAnimationFrame(countUp);
+            } else {
+                counter.textContent = target;
+            }
+        }
+        requestAnimationFrame(countUp);
+    });
+
+    if (typeof Chart !== "undefined" && document.getElementById("statusChart")) {
+        new Chart(document.getElementById("statusChart"), {
+            type: "doughnut",
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusValues,
+                    backgroundColor: chartColors,
+                    borderColor: "transparent",
+                    borderWidth: 3,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "66%",
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: { usePointStyle: true, padding: 18 }
+                    }
+                }
+            }
+        });
+    }
+
+    if (typeof Chart !== "undefined" && document.getElementById("subjectChart")) {
+        const subjectPalette = ["#4F46E5", "#7C3AED", "#EC4899", "#06B6D4", "#10B981", "#F59E0B"];
+        new Chart(document.getElementById("subjectChart"), {
+            type: "bar",
+            data: {
+                labels: subjectLabels,
+                datasets: [{
+                    label: "Tasks",
+                    data: subjectValues,
+                    backgroundColor: subjectLabels.map(function (_, index) {
+                        return subjectPalette[index % subjectPalette.length];
+                    }),
+                    borderRadius: 9,
+                    borderSkipped: false,
+                    maxBarThickness: 46
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: "#6B7280" }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0, color: "#6B7280" },
+                        grid: { color: "rgba(107, 114, 128, 0.12)" }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

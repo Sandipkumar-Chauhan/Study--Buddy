@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}About · StudyBuddy{% endblock %}
+
+{% block content %}
+<section class="about-page">
+    <header class="tasks-header">
+        <div>
+            <p class="eyebrow"><i class="bi bi-info-circle"></i> ABOUT THE APP</p>
+            <h1 class="tasks-heading">Meet StudyBuddy</h1>
+            <p class="tasks-subtitle">A simple local space for staying on top of schoolwork and study goals.</p>
+        </div>
+    </header>
+
+    <section class="glass-card about-intro">
+        <div class="about-intro-icon"><i class="bi bi-mortarboard"></i></div>
+        <div>
+            <h2>Make study planning feel manageable</h2>
+            <p>
+                StudyBuddy helps you organize homework, assignments, and revision tasks by subject,
+                due date, and priority. Track what is pending or complete, spot overdue work,
+                and see your progress in one friendly dashboard. Your task data stays in a local
+                SQLite database on this computer.
+            </p>
+        </div>
+    </section>
+
+    <section class="about-section">
+        <div class="about-section-heading">
+            <p class="dashboard-card-eyebrow">GETTING STARTED</p>
+            <h2>How to use StudyBuddy</h2>
+        </div>
+        <div class="about-steps-grid">
+            <article class="glass-card about-step-card">
+                <span class="about-step-number">01</span>
+                <i class="bi bi-plus-circle about-step-icon"></i>
+                <h3>Add a task</h3>
+                <p>Choose Add Task, enter a title and subject, then set the due date and priority.</p>
+            </article>
+            <article class="glass-card about-step-card">
+                <span class="about-step-number">02</span>
+                <i class="bi bi-funnel about-step-icon"></i>
+                <h3>Find what matters</h3>
+                <p>Use the home page filters, search, and sorting to find tasks that need attention.</p>
+            </article>
+            <article class="glass-card about-step-card">
+                <span class="about-step-number">03</span>
+                <i class="bi bi-check2-circle about-step-icon"></i>
+                <h3>Track your work</h3>
+                <p>Mark tasks complete, edit their details, or remove tasks you no longer need.</p>
+            </article>
+            <article class="glass-card about-step-card">
+                <span class="about-step-number">04</span>
+                <i class="bi bi-bar-chart-line about-step-icon"></i>
+                <h3>Review progress</h3>
+                <p>Visit the dashboard to see your progress, XP, upcoming tasks, and charts.</p>
+            </article>
+            <article class="glass-card about-step-card">
+                <span class="about-step-number">05</span>
+                <i class="bi bi-download about-step-icon"></i>
+                <h3>Export your tasks</h3>
+                <p>Use Export CSV on the home page or dashboard to save a spreadsheet-friendly copy.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="glass-card about-tech-card">
+        <div class="about-section-heading">
+            <p class="dashboard-card-eyebrow">BUILT WITH</p>
+            <h2>Technology stack</h2>
+        </div>
+        <ul class="about-tech-list">
+            <li><strong>Flask</strong><span>Runs the local web app and handles its routes and requests.</span></li>
+            <li><strong>SQLite</strong><span>Stores tasks locally in a lightweight database.</span></li>
+            <li><strong>Jinja2</strong><span>Renders HTML pages using data from the Flask app.</span></li>
+            <li><strong>Bootstrap</strong><span>Provides responsive layout and ready-to-use interface components.</span></li>
+            <li><strong>Chart.js</strong><span>Displays task progress in interactive charts.</span></li>
+        </ul>
+    </section>
+
+    <p class="about-credit">Built by <strong>YOUR NAME</strong> at TICL Academy</p>
+</section>
+{% endblock %}

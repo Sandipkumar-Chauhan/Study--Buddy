@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Add Task · StudyBuddy{% endblock %}
+
+{% block content %}
+<section class="tasks-page">
+    <header class="tasks-header">
+        <div>
+            <p class="eyebrow"><i class="bi bi-plus-circle"></i> NEW TASK</p>
+            <h1 class="tasks-heading">Add a task</h1>
+            <p class="tasks-subtitle">Add the details and keep your study plan moving.</p>
+        </div>
+    </header>
+
+    <section class="glass-card add-task-form-card">
+        <form method="post" action="{{ url_for('add_task') }}">
+            {% include "_task_form.html" %}
+
+            <div class="add-task-form-actions">
+                <button class="btn btn-brand" type="submit">
+                    <i class="bi bi-check2"></i> Save Task
+                </button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+<div class="mb-3">
+    <label for="title" class="form-label">Title <span class="required-mark">*</span></label>
+    <input
+        class="form-control"
+        id="title"
+        name="title"
+        type="text"
+        maxlength="100"
+        value="{{ form_data.title }}"
+        required
+        aria-describedby="title-help">
+    <div class="form-text" id="title-help">Required; 100 characters maximum.</div>
+</div>
+
+<div class="mb-3">
+    <label for="subject" class="form-label">Subject</label>
+    <select class="form-select" id="subject" name="subject" required>
+        {% set subjects = ["Maths", "Science", "English", "Computer", "Social Science", "Gujarati", "Other"] %}
+        {% if form_data.subject and form_data.subject not in subjects %}
+            <option value="{{ form_data.subject }}" selected>{{ form_data.subject }}</option>
+        {% endif %}
+        {% for subject in subjects %}
+            <option value="{{ subject }}" {% if form_data.subject == subject %}selected{% endif %}>{{ subject }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<div class="mb-3">
+    <label for="description" class="form-label">Description</label>
+    <textarea class="form-control" id="description" name="description" rows="4">{{ form_data.description }}</textarea>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label for="due_date" class="form-label">Due Date <span class="required-mark">*</span></label>
+        <input
+            class="form-control"
+            id="due_date"
+            name="due_date"
+            type="date"
+            value="{{ form_data.due_date }}"
+            required>
+    </div>
+    <div class="col-md-6">
+        <label for="priority" class="form-label">Priority</label>
+        <select class="form-select" id="priority" name="priority" required>
+            {% for priority in ["Low", "Medium", "High"] %}
+                <option value="{{ priority }}" {% if form_data.priority == priority %}selected{% endif %}>{{ priority }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Home · StudyBuddy{% endblock %}
+
+{% block content %}
+<section class="tasks-page">
+    <header class="tasks-header">
+        <div>
+            <p class="eyebrow"><i class="bi bi-stars"></i> YOUR STUDY SPACE</p>
+            <h1 class="tasks-heading">{{ greeting }}</h1>
+            <p class="tasks-subtitle">Here’s what you have to work on.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-outline-primary export-button" href="{{ url_for('export_csv') }}">
+                <i class="bi bi-download"></i> Export CSV
+            </a>
+            <a class="btn btn-brand add-task-button" href="{{ url_for('add_task') }}">
+                <i class="bi bi-plus-lg"></i> Add Task
+            </a>
+        </div>
+    </header>
+
+    <aside class="glass-card daily-quote-card">
+        <i class="bi bi-quote daily-quote-icon" aria-hidden="true"></i>
+        <div>
+            <p class="daily-quote-label">QUOTE OF THE DAY</p>
+            <p class="daily-quote-text">{{ daily_quote }}</p>
+        </div>
+    </aside>
+
+    <form class="task-filter-panel glass-card" method="get" action="{{ url_for('index') }}">
+        <div class="task-filter-pills" aria-label="Filter tasks">
+            {% for filter_key, filter_label in filters %}
+                <button
+                    class="task-filter-pill {% if active_filter == filter_key %}active{% endif %}"
+                    type="submit"
+                    name="filter"
+                    value="{{ filter_key }}"
+                    {% if active_filter == filter_key %}aria-current="true"{% endif %}>
+                    {{ filter_label }} <span>{{ filter_counts[filter_key] }}</span>
+                </button>
+            {% endfor %}
+        </div>
+
+        <div class="task-filter-controls">
+            <label class="task-search-control" for="taskSearch">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input
+                    id="taskSearch"
+                    name="q"
+                    type="search"
+                    value="{{ search_query }}"
+                    placeholder="Search title, subject, or description"
+                    aria-label="Search title, subject, or description">
+            </label>
+            <label class="visually-hidden" for="taskSort">Sort tasks</label>
+            <select class="form-select task-sort-control" id="taskSort" name="sort">
+                <option value="due_date" {% if sort_by == "due_date" %}selected{% endif %}>Due date (soonest first)</option>
+                <option value="priority" {% if sort_by == "priority" %}selected{% endif %}>Priority (High first)</option>
+                <option value="newest" {% if sort_by == "newest" %}selected{% endif %}>Newest first</option>
+            </select>
+            <button class="btn btn-brand task-search-submit" type="submit">
+                <i class="bi bi-search"></i> Search
+            </button>
+            <a class="btn btn-outline-secondary task-filter-clear" href="{{ url_for('index') }}">Clear</a>
+        </div>
+    </form>
+
+    {% if tasks %}
+        <section class="task-grid" aria-label="Your tasks">
+            {% for task in tasks %}
+                <article class="glass-card task-card priority-card-{{ (task.priority or 'Medium')|lower }} {% if task.status == 'Completed' %}task-completed{% endif %}" style="--card-delay: {{ (loop.index0 % 10) * 80 }}ms">
+                    <div class="task-card-top">
+                        <span class="subject-badge {{ task.subject_color }}">{{ task.subject }}</span>
+                        {% if task.is_overdue %}
+                            <span class="overdue-badge"><span aria-hidden="true"></span> Overdue</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="task-card-title-row">
+                        <form method="post" action="{{ url_for('toggle_task', task_id=task.id) }}" class="task-toggle-form">
+                            <button
+                                class="task-toggle-button {% if task.status == 'Completed' %}is-checked{% endif %}"
+                                type="submit"
+                                aria-label="{% if task.status == 'Completed' %}Mark {{ task.title }} pending{% else %}Mark {{ task.title }} complete{% endif %}"
+                                title="{% if task.status == 'Completed' %}Mark pending{% else %}Mark complete{% endif %}">
+                                {% if task.status == "Completed" %}
+                                    <i class="bi bi-check-lg" aria-hidden="true"></i>
+                                {% endif %}
+                            </button>
+                        </form>
+                        <h2 class="task-card-title">{{ task.title }}</h2>
+                    </div>
+
+                    <p class="task-due-date">
+                        <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                        <span>{{ task.due_date|due_label(task.status) }}</span>
+                    </p>
+
+                    {% if task.description %}
+                        <p class="task-card-description">{{ task.description }}</p>
+                    {% endif %}
+
+                    <div class="task-card-footer">
+                        <div class="task-card-badges">
+                            <span class="priority-badge priority-{{ (task.priority or 'Medium')|lower }}">
+                                <i class="bi bi-flag-fill" aria-hidden="true"></i>
+                                {{ task.priority or "Medium" }}
+                            </span>
+                            <span class="task-status status-{{ task.status|lower }}">{{ task.status }}</span>
+                        </div>
+                        <div class="task-card-actions">
+                            <a
+                                class="task-action-button"
+                                href="{{ url_for('edit_task', task_id=task.id) }}"
+                                aria-label="Edit {{ task.title }}"
+                                title="Edit task">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </a>
+                            <button
+                                class="task-action-button task-delete-trigger"
+                                type="button"
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteTaskModal"
+                                data-delete-url="{{ url_for('delete_task', task_id=task.id) }}"
+                                data-task-title="{{ task.title }}"
+                                aria-label="Delete {{ task.title }}"
+                                title="Delete task">
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </section>
+
+        <div class="modal fade" id="deleteTaskModal" tabindex="-1" aria-labelledby="deleteTaskModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content delete-modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="deleteTaskModalLabel">Delete task?</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        Are you sure you want to delete <strong id="deleteTaskTitle"></strong>?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <form method="post" id="deleteTaskForm">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Delete task
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <section class="glass-card tasks-empty-state">
+            <div class="empty-state-icon"><i class="bi bi-journal-plus"></i></div>
+            {% if search_query or active_filter != "all" %}
+                <h2>No matching tasks</h2>
+                <p>Try changing your filter or search terms.</p>
+                <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Clear filters</a>
+            {% else %}
+                <h2>Your study space is ready</h2>
+                <p>Add a homework or study task and it will show up here.</p>
+                <a class="btn btn-brand" href="{{ url_for('add_task') }}">
+                    <i class="bi bi-plus-lg"></i> Add your first task
+                </a>
+            {% endif %}
+        </section>
+    {% endif %}
+</section>
+{% endblock %}
